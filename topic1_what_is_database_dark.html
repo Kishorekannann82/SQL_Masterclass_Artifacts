@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topic 01 — What is a Database | Kishorelytics SQL Masterclass</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#05050f;font-family:'Space Grotesk',sans-serif;overflow:hidden}
+.deck{width:100vw;height:100vh;position:relative;overflow:hidden}
+.deck::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(83,74,183,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(83,74,183,0.07) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+.slide{position:absolute;inset:0;padding:40px 72px 80px;z-index:1;pointer-events:none;opacity:0;display:flex;flex-direction:column}
+.slide.active{opacity:1;pointer-events:all}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-shrink:0}
+.brand{font-size:11px;font-weight:600;letter-spacing:0.14em;color:#534AB7;text-transform:uppercase}
+.tp{background:rgba(83,74,183,0.15);border:1px solid rgba(83,74,183,0.4);border-radius:100px;padding:5px 16px;font-size:11px;color:#AFA9EC;letter-spacing:0.04em}
+
+.slide-head{margin-bottom:28px;flex-shrink:0}
+.slide-num{font-size:11px;font-weight:600;letter-spacing:0.12em;color:#534AB7;text-transform:uppercase;margin-bottom:6px}
+.accent-line{width:44px;height:3px;background:#534AB7;border-radius:2px;margin-bottom:16px}
+.slide-title{font-size:36px;font-weight:700;color:#eeeaff;line-height:1.15;margin-bottom:6px}
+.slide-sub{font-size:15px;color:#5a5a8a}
+
+.content{flex:1;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+
+/* PPT step animation */
+.pi{opacity:0;transform:translateY(28px) scale(0.98);transition:opacity 0.5s cubic-bezier(.22,.68,0,1.15),transform 0.5s cubic-bezier(.22,.68,0,1.15)}
+.pi.show{opacity:1;transform:translateY(0) scale(1)}
+
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(83,74,183,0.2);border-radius:14px;padding:18px 22px}
+.card.purple{background:rgba(83,74,183,0.12);border-color:rgba(83,74,183,0.5)}
+.card.green{background:rgba(29,158,117,0.1);border-color:rgba(29,158,117,0.4)}
+.card.blue{background:rgba(55,138,221,0.1);border-color:rgba(55,138,221,0.35)}
+.card h3{font-size:15px;font-weight:600;color:#CECBF6;margin-bottom:7px}
+.card p{font-size:13px;color:#6a6a8a;line-height:1.7}
+.icon{font-size:26px;margin-bottom:9px;display:block}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+.tbl-wrap{border-radius:12px;overflow:hidden;border:1px solid rgba(83,74,183,0.25)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table th{background:#1e1852;color:#CECBF6;padding:10px 14px;text-align:left;font-weight:600;font-size:12px;letter-spacing:0.06em;text-transform:uppercase}
+table td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:#9a9abf}
+table tr:last-child td{border-bottom:none}
+table tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+.bg{background:#04342C;color:#5DCAA5;font-size:10px;padding:3px 10px;border-radius:100px;font-weight:600}
+.by{background:#412402;color:#EF9F27;font-size:10px;padding:3px 10px;border-radius:100px;font-weight:600}
+
+.why-item{display:flex;align-items:flex-start;gap:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(83,74,183,0.18);border-radius:12px;padding:14px 18px}
+.wi{width:38px;height:38px;border-radius:10px;background:rgba(83,74,183,0.2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.wt strong{font-size:14px;font-weight:600;color:#CECBF6;display:block;margin-bottom:3px}
+.wt span{font-size:12px;color:#5a5a8a;line-height:1.6}
+
+.kt-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.kt{background:rgba(255,255,255,0.03);border:1px solid rgba(83,74,183,0.2);border-radius:11px;padding:13px 15px}
+.kw{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#7F77DD;margin-bottom:4px}
+.kd{font-size:12px;color:#5a5a8a;line-height:1.5}
+
+.def-box{background:rgba(83,74,183,0.13);border:1px solid rgba(83,74,183,0.45);border-radius:14px;padding:20px 24px}
+.def-box p{font-size:16px;color:#C8C4F8;line-height:1.8}
+.hl{color:#eeeaff;font-weight:600}
+
+.tags{display:flex;gap:9px;flex-wrap:wrap}
+.tag{font-size:12px;padding:5px 14px;border-radius:100px;font-weight:500}
+.tag.p{background:#1a1040;color:#AFA9EC;border:1px solid #3C3489}
+.tag.b{background:#042C53;color:#85B7EB;border:1px solid #185FA5}
+.tag.g{background:#04342C;color:#5DCAA5;border:1px solid #0F6E56}
+.tag.y{background:#412402;color:#EF9F27;border:1px solid #854F0B}
+
+/* NAV BAR */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;height:60px;background:rgba(5,5,15,0.95);border-top:1px solid rgba(83,74,183,0.15);display:flex;align-items:center;justify-content:space-between;padding:0 72px;z-index:100}
+.nbtn{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;padding:8px 20px;border-radius:9px;border:1px solid rgba(83,74,183,0.35);background:transparent;color:#AFA9EC;cursor:pointer;transition:all 0.2s}
+.nbtn:hover{background:rgba(83,74,183,0.2);color:#eeeaff}
+.nbtn:disabled{opacity:0.2;cursor:default}
+.nbtn.primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.nbtn.primary:hover:not(:disabled){background:#6358c9}
+.dots{display:flex;gap:9px;align-items:center}
+.d{width:8px;height:8px;border-radius:50%;background:#2a2a4a;cursor:pointer;transition:all 0.3s}
+.d.on{background:#534AB7;width:20px;border-radius:4px}
+.prog{font-size:11px;color:#3a3a5a;min-width:42px;text-align:center}
+.hint{position:fixed;bottom:70px;right:72px;font-size:11px;color:#2a2a5a;transition:opacity 0.4s}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active" id="s0" data-maxstep="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 01 — What is a Database</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">01 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">What is a Database?</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Think of it like a super-organised digital library</div>
+  </div>
+  <div class="content">
+    <div class="row2 pi" data-s="1">
+      <div class="card">
+        <span class="icon">📚</span>
+        <h3>Real Library</h3>
+        <p>Books stored on shelves by category. A librarian manages searching, borrowing, and returning. Everything is organised for easy access.</p>
+      </div>
+      <div class="card purple">
+        <span class="icon">🗄️</span>
+        <h3 style="color:#eeeaff">Database</h3>
+        <p style="color:#7a7a9a">Data stored in tables by type. A DBMS manages searching, reading, and updating. Everything is organised for fast access.</p>
+      </div>
+    </div>
+    <div class="def-box pi" data-s="2">
+      <p>A <span class="hl">database</span> is an organised collection of structured data stored electronically — so it can be easily <span class="hl">accessed</span>, <span class="hl">managed</span>, and <span class="hl">updated</span>. Just like a library, but for digital information.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide" id="s1" data-maxstep="5">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 01 — What is a Database</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">02 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">What does a database store?</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">From your Zomato order to your bank balance — it's all in a DB</div>
+  </div>
+  <div class="content">
+    <div class="row4">
+      <div class="card pi" data-s="1" style="text-align:center"><span class="icon" style="text-align:center">🛒</span><h3 style="text-align:center">E-commerce</h3><p style="text-align:center;font-size:12px">Products, orders, users, reviews</p></div>
+      <div class="card pi" data-s="2" style="text-align:center"><span class="icon" style="text-align:center">🏦</span><h3 style="text-align:center">Banking</h3><p style="text-align:center;font-size:12px">Accounts, balance, transactions</p></div>
+      <div class="card pi" data-s="3" style="text-align:center"><span class="icon" style="text-align:center">🏥</span><h3 style="text-align:center">Healthcare</h3><p style="text-align:center;font-size:12px">Patient records, prescriptions</p></div>
+      <div class="card pi" data-s="4" style="text-align:center"><span class="icon" style="text-align:center">🎓</span><h3 style="text-align:center">Education</h3><p style="text-align:center;font-size:12px">Students, grades, courses</p></div>
+    </div>
+    <div class="card green pi" data-s="5">
+      <p style="color:#9FC9BA;font-size:14px">💡 Every app you use — <strong style="color:#5DCAA5">Instagram, Swiggy, Netflix, GPay</strong> — runs on one or more databases behind the scenes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide" id="s2" data-maxstep="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 01 — What is a Database</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">03 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">What does a database look like?</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">A real-world Zomato orders table — rows, columns, data</div>
+  </div>
+  <div class="content">
+    <div class="tbl-wrap pi" data-s="1">
+      <table>
+        <thead><tr><th>order_id</th><th>customer</th><th>restaurant</th><th>amount</th><th>status</th></tr></thead>
+        <tbody>
+          <tr><td>1001</td><td>Kishore</td><td>Biriyani House</td><td>₹ 320</td><td><span class="bg">Delivered</span></td></tr>
+          <tr><td>1002</td><td>Priya</td><td>Pizza Palace</td><td>₹ 580</td><td><span class="bg">Delivered</span></td></tr>
+          <tr><td>1003</td><td>Ravi</td><td>Dosa Corner</td><td>₹ 150</td><td><span class="by">Pending</span></td></tr>
+          <tr><td>1004</td><td>Anita</td><td>Burger Hub</td><td>₹ 420</td><td><span class="bg">Delivered</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tags pi" data-s="2">
+      <span class="tag p">Row = one record</span>
+      <span class="tag b">Column = one attribute</span>
+      <span class="tag g">Many rows = Table</span>
+      <span class="tag y">Many tables = Database</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide" id="s3" data-maxstep="4">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 01 — What is a Database</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">04 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Why not just use Excel?</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Excel is great — but databases do what Excel simply can't</div>
+  </div>
+  <div class="content">
+    <div class="why-item pi" data-s="1"><div class="wi">⚡</div><div class="wt"><strong>Speed at scale</strong><span>Excel crashes at 1 lakh rows. A database handles crores of records in milliseconds.</span></div></div>
+    <div class="why-item pi" data-s="2"><div class="wi">👥</div><div class="wt"><strong>Multi-user access</strong><span>1000 users can read and write at the same time. Excel allows only one editor at a time.</span></div></div>
+    <div class="why-item pi" data-s="3"><div class="wi">🔒</div><div class="wt"><strong>Security and permissions</strong><span>Control exactly who sees what. Grant roles, restrict columns, and audit access logs.</span></div></div>
+    <div class="why-item pi" data-s="4"><div class="wi">🔗</div><div class="wt"><strong>Data relationships</strong><span>Link tables together. One order connects to customers, products, and payments using keys.</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide" id="s4" data-maxstep="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 01 — What is a Database</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">05 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Quick recap</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Everything from this topic — locked in memory</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p>A <span class="hl">database</span> is an organised, electronic collection of data. It lets you store, access, update, and manage information efficiently — used by <span class="hl">every major application</span> in the world.</p>
+    </div>
+    <div class="kt-grid pi" data-s="2">
+      <div class="kt"><div class="kw">Table</div><div class="kd">Rows and columns — like a spreadsheet</div></div>
+      <div class="kt"><div class="kw">Row / Record</div><div class="kd">One single entry in a table</div></div>
+      <div class="kt"><div class="kw">Column / Field</div><div class="kd">One attribute — like "name" or "price"</div></div>
+      <div class="kt"><div class="kw">DBMS</div><div class="kd">The software that manages the whole database</div></div>
+    </div>
+    <div class="card blue pi" data-s="2" style="transition-delay:.15s;padding:13px 18px">
+      <p style="color:#85B7EB;font-size:14px">Next up → <strong style="color:#B5D4F4">Topic 02 — DBMS vs RDBMS</strong></p>
+    </div>
+  </div>
+</div>
+
+</div><!-- deck -->
+
+<div class="nav-bar">
+  <button class="nbtn" id="pb" onclick="nav(-1)" disabled>← Prev</button>
+  <div class="dots" id="dotRow">
+    <div class="d on" onclick="jump(0)"></div><div class="d" onclick="jump(1)"></div>
+    <div class="d" onclick="jump(2)"></div><div class="d" onclick="jump(3)"></div>
+    <div class="d" onclick="jump(4)"></div>
+  </div>
+  <span class="prog" id="prog">1 / 5</span>
+  <button class="nbtn primary" id="nb" onclick="nav(1)">Next →</button>
+</div>
+<div class="hint" id="hint">click next to reveal content</div>
+
+<script>
+let cs=0,ct=0;
+const NS=5;
+function sid(i){return document.getElementById('s'+i)}
+function maxStep(i){return parseInt(sid(i).dataset.maxstep)}
+function items(si,st){return sid(si).querySelectorAll('.pi[data-s="'+st+'"]')}
+
+function activate(si,upToStep,animate){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.pi').forEach(p=>p.classList.remove('show'));
+  sid(si).classList.add('active');
+  for(let s=0;s<=upToStep;s++){
+    items(si,s).forEach((el,i)=>{
+      if(animate && s===upToStep){setTimeout(()=>el.classList.add('show'),i*80)}
+      else{el.classList.add('show')}
+    });
+  }
+  document.querySelectorAll('.d').forEach((d,i)=>d.classList.toggle('on',i===si));
+  document.getElementById('prog').textContent=(si+1)+' / '+NS;
+  const last=(si===NS-1)&&(upToStep>=maxStep(si));
+  document.getElementById('pb').disabled=(si===0&&upToStep===0);
+  document.getElementById('nb').disabled=last;
+  document.getElementById('nb').textContent=last?'✓ Done':'Next →';
+  document.getElementById('hint').style.opacity=upToStep>=maxStep(si)?'0':'0.5';
+}
+
+function nav(d){
+  if(d===1){
+    if(ct<maxStep(cs)){
+      ct++;
+      items(cs,ct).forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*90));
+      const last=(cs===NS-1)&&(ct>=maxStep(cs));
+      document.getElementById('nb').disabled=last;
+      document.getElementById('nb').textContent=last?'✓ Done':'Next →';
+      document.getElementById('pb').disabled=false;
+      document.getElementById('hint').style.opacity=ct>=maxStep(cs)?'0':'0.5';
+    } else if(cs<NS-1){cs++;ct=0;activate(cs,0,true);}
+  } else {
+    if(ct>0){ct--;activate(cs,ct,false);}
+    else if(cs>0){cs--;ct=maxStep(cs);activate(cs,ct,false);}
+  }
+}
+
+function jump(i){cs=i;ct=0;activate(i,0,true);}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();nav(1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();nav(-1);}
+});
+
+window.addEventListener('load',()=>{
+  activate(0,0,false);
+  setTimeout(()=>items(0,0).forEach((el,i)=>setTimeout(()=>el.classList.add('show'),150+i*90)),100);
+});
+</script>
+</body>
+</html>

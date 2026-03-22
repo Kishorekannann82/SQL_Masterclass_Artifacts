@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Topics 02–06 | Kishorelytics SQL Masterclass</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:#05050f;font-family:'Space Grotesk',sans-serif;overflow:hidden}
+.deck{width:100vw;height:100vh;position:relative;overflow:hidden}
+.deck::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(83,74,183,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(83,74,183,0.07) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+
+.slide{position:absolute;inset:0;padding:36px 68px 76px;z-index:1;pointer-events:none;opacity:0;display:flex;flex-direction:column}
+.slide.active{opacity:1;pointer-events:all}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;flex-shrink:0}
+.brand{font-size:11px;font-weight:600;letter-spacing:0.14em;color:#534AB7;text-transform:uppercase}
+.tp{background:rgba(83,74,183,0.15);border:1px solid rgba(83,74,183,0.4);border-radius:100px;padding:4px 14px;font-size:11px;color:#AFA9EC;letter-spacing:0.03em}
+
+.slide-head{margin-bottom:22px;flex-shrink:0}
+.slide-num{font-size:11px;font-weight:600;letter-spacing:0.12em;color:#534AB7;text-transform:uppercase;margin-bottom:5px}
+.accent-line{width:44px;height:3px;background:#534AB7;border-radius:2px;margin-bottom:13px}
+.slide-title{font-size:34px;font-weight:700;color:#eeeaff;line-height:1.15;margin-bottom:5px}
+.slide-sub{font-size:14px;color:#5a5a8a}
+
+.content{flex:1;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+
+.pi{opacity:0;transform:translateY(26px) scale(0.98);transition:opacity 0.5s cubic-bezier(.22,.68,0,1.15),transform 0.5s cubic-bezier(.22,.68,0,1.15)}
+.pi.show{opacity:1;transform:translateY(0) scale(1)}
+
+/* Cards */
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(83,74,183,0.2);border-radius:14px;padding:16px 20px}
+.card.purple{background:rgba(83,74,183,0.12);border-color:rgba(83,74,183,0.5)}
+.card.green{background:rgba(29,158,117,0.1);border-color:rgba(29,158,117,0.4)}
+.card.blue{background:rgba(55,138,221,0.1);border-color:rgba(55,138,221,0.35)}
+.card.amber{background:rgba(186,117,23,0.1);border-color:rgba(186,117,23,0.4)}
+.card.red{background:rgba(162,45,45,0.1);border-color:rgba(162,45,45,0.35)}
+.card h3{font-size:14px;font-weight:600;color:#CECBF6;margin-bottom:6px}
+.card p{font-size:13px;color:#6a6a8a;line-height:1.65}
+.icon{font-size:24px;margin-bottom:8px;display:block}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+/* Compare table */
+.cmp{width:100%;border-collapse:collapse;font-size:13px;border-radius:12px;overflow:hidden;border:1px solid rgba(83,74,183,0.25)}
+.cmp th{background:#1e1852;color:#CECBF6;padding:10px 16px;text-align:left;font-weight:600;font-size:12px;letter-spacing:0.05em;text-transform:uppercase}
+.cmp td{padding:9px 16px;border-bottom:1px solid rgba(255,255,255,0.04);color:#9a9abf;font-size:12px}
+.cmp tr:last-child td{border-bottom:none}
+.cmp tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+.cmp .label{color:#AFA9EC;font-weight:500}
+
+/* Code block */
+.code-block{background:#0a0a1f;border:1px solid rgba(83,74,183,0.3);border-radius:12px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.8;overflow-x:auto}
+.kw{color:#7F77DD;font-weight:600}
+.fn{color:#5DCAA5}
+.str{color:#EF9F27}
+.cm{color:#3a3a5a}
+.tname{color:#85B7EB}
+.col{color:#C8C4F8}
+.val{color:#F0997B}
+
+/* Why / feature items */
+.fi{display:flex;align-items:flex-start;gap:13px;background:rgba(255,255,255,0.03);border:1px solid rgba(83,74,183,0.18);border-radius:12px;padding:13px 17px}
+.fi-icon{width:36px;height:36px;border-radius:9px;background:rgba(83,74,183,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.fi-text strong{font-size:13px;font-weight:600;color:#CECBF6;display:block;margin-bottom:3px}
+.fi-text span{font-size:12px;color:#5a5a8a;line-height:1.55}
+
+/* Key terms */
+.kt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kt{background:rgba(255,255,255,0.03);border:1px solid rgba(83,74,183,0.2);border-radius:11px;padding:12px 14px}
+.ktw{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:#7F77DD;margin-bottom:4px}
+.ktd{font-size:12px;color:#5a5a8a;line-height:1.5}
+
+/* Def box */
+.def-box{background:rgba(83,74,183,0.13);border:1px solid rgba(83,74,183,0.45);border-radius:14px;padding:18px 22px}
+.def-box p{font-size:15px;color:#C8C4F8;line-height:1.8}
+.hl{color:#eeeaff;font-weight:600}
+
+/* Badge */
+.badge{display:inline-block;font-size:10px;padding:3px 10px;border-radius:100px;font-weight:600}
+.badge.g{background:#04342C;color:#5DCAA5}
+.badge.p{background:#26215C;color:#AFA9EC}
+.badge.b{background:#042C53;color:#85B7EB}
+.badge.y{background:#412402;color:#EF9F27}
+.badge.r{background:#501313;color:#F09595}
+
+/* Tags row */
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;padding:4px 13px;border-radius:100px;font-weight:500}
+.tag.p{background:#1a1040;color:#AFA9EC;border:1px solid #3C3489}
+.tag.b{background:#042C53;color:#85B7EB;border:1px solid #185FA5}
+.tag.g{background:#04342C;color:#5DCAA5;border:1px solid #0F6E56}
+.tag.y{background:#412402;color:#EF9F27;border:1px solid #854F0B}
+
+/* Slide menu (topic selector) */
+.topic-menu{display:flex;gap:8px;margin-bottom:20px;flex-shrink:0;flex-wrap:wrap}
+.tmb{font-size:11px;padding:5px 14px;border-radius:100px;border:1px solid rgba(83,74,183,0.3);background:transparent;color:#5a5a8a;cursor:pointer;transition:all 0.2s;font-family:'Space Grotesk',sans-serif}
+.tmb:hover{border-color:rgba(83,74,183,0.6);color:#AFA9EC}
+.tmb.active{background:rgba(83,74,183,0.2);border-color:#534AB7;color:#CECBF6}
+
+/* NAV */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;height:58px;background:rgba(5,5,15,0.96);border-top:1px solid rgba(83,74,183,0.15);display:flex;align-items:center;justify-content:space-between;padding:0 68px;z-index:100}
+.nbtn{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;padding:8px 20px;border-radius:9px;border:1px solid rgba(83,74,183,0.35);background:transparent;color:#AFA9EC;cursor:pointer;transition:all 0.2s}
+.nbtn:hover:not(:disabled){background:rgba(83,74,183,0.2);color:#eeeaff}
+.nbtn:disabled{opacity:0.2;cursor:default}
+.nbtn.primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.nbtn.primary:hover:not(:disabled){background:#6358c9}
+.dots{display:flex;gap:8px;align-items:center}
+.d{width:7px;height:7px;border-radius:50%;background:#2a2a4a;cursor:pointer;transition:all 0.3s}
+.d.on{background:#534AB7;width:18px;border-radius:4px}
+.prog{font-size:11px;color:#3a3a5a;min-width:56px;text-align:center}
+.hint{position:fixed;bottom:68px;right:68px;font-size:11px;color:#2a2a5a;transition:opacity 0.4s;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ═══════════════════════════════════════════
+     TOPIC 02 — DBMS vs RDBMS
+     5 slides: intro | DBMS deep | RDBMS deep | comparison table | recap
+════════════════════════════════════════════ -->
+
+<!-- T02 S1: What is DBMS? -->
+<div class="slide active" id="s0" data-maxstep="3" data-topic="0">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 02 — DBMS vs RDBMS</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">01 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">DBMS vs RDBMS</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Two terms you'll hear every day — here's exactly what they mean</div>
+  </div>
+  <div class="content">
+    <div class="row2 pi" data-s="1">
+      <div class="card">
+        <span class="icon">🗃️</span>
+        <h3>DBMS</h3>
+        <p><strong style="color:#AFA9EC">Database Management System</strong> — software that stores and manages data. Data can be stored in any format: files, hierarchical, or network structure.</p>
+      </div>
+      <div class="card purple">
+        <span class="icon">🔗</span>
+        <h3 style="color:#eeeaff">RDBMS</h3>
+        <p style="color:#7a7a9a"><strong style="color:#AFA9EC">Relational DBMS</strong> — a DBMS that stores data in structured tables with defined relationships between them using keys.</p>
+      </div>
+    </div>
+    <div class="def-box pi" data-s="2">
+      <p>Think of it this way: <span class="hl">RDBMS is a type of DBMS</span>. All RDBMS are DBMS — but not all DBMS are RDBMS. RDBMS follows the <span class="hl">relational model</span> with tables, rows, columns, and relationships.</p>
+    </div>
+    <div class="card green pi" data-s="3">
+      <p style="color:#9FC9BA;font-size:13px">🏦 Real world: A bank's core system uses an <strong style="color:#5DCAA5">RDBMS (like Oracle or PostgreSQL)</strong> — because every account, transaction, and customer record must be precisely related to each other.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T02 S2: DBMS deep dive -->
+<div class="slide" id="s1" data-maxstep="4" data-topic="0">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 02 — DBMS vs RDBMS</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">02 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">DBMS — the basics</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">What it does, what it doesn't, and when to use it</div>
+  </div>
+  <div class="content">
+    <div class="fi pi" data-s="1"><div class="fi-icon">📂</div><div class="fi-text"><strong>Stores data in files</strong><span>Data stored in flat files or hierarchical structure. No strict schema — format is flexible but inconsistent.</span></div></div>
+    <div class="fi pi" data-s="2"><div class="fi-icon">👤</div><div class="fi-text"><strong>Single user access</strong><span>Typically supports one user at a time. Not designed for concurrent access — good for simple desktop apps.</span></div></div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🚫</div><div class="fi-text"><strong>No relationship enforcement</strong><span>No foreign key constraints or relational joins. Data integrity must be managed manually by the developer.</span></div></div>
+    <div class="card amber pi" data-s="4">
+      <p style="color:#FAC775;font-size:13px">📌 Examples of DBMS: <strong style="color:#EF9F27">XML databases, file systems, IMS (IBM's hierarchical DB)</strong>. Used in older legacy systems and simple apps.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T02 S3: RDBMS deep dive -->
+<div class="slide" id="s2" data-maxstep="4" data-topic="0">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 02 — DBMS vs RDBMS</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">03 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">RDBMS — the power upgrade</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Tables + relationships + ACID = the foundation of modern data</div>
+  </div>
+  <div class="content">
+    <div class="fi pi" data-s="1"><div class="fi-icon">📊</div><div class="fi-text"><strong>Structured tables with schema</strong><span>Data lives in rows and columns. Every table has a defined schema — data types, constraints, and rules are enforced.</span></div></div>
+    <div class="fi pi" data-s="2"><div class="fi-icon">🔑</div><div class="fi-text"><strong>Primary and Foreign Keys</strong><span>Tables are linked using keys. A Customer table links to Orders table via customer_id — enforcing referential integrity automatically.</span></div></div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">👥</div><div class="fi-text"><strong>Multi-user concurrent access</strong><span>Thousands of users can read and write simultaneously with transaction isolation — no data corruption.</span></div></div>
+    <div class="card green pi" data-s="4">
+      <p style="color:#9FC9BA;font-size:13px">✅ Examples: <strong style="color:#5DCAA5">MySQL, PostgreSQL, Oracle, SQL Server, SQLite</strong>. These power 90% of the world's production applications.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T02 S4: Comparison table -->
+<div class="slide" id="s3" data-maxstep="2" data-topic="0">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 02 — DBMS vs RDBMS</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">04 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Side-by-side comparison</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Everything that separates them — at a glance</div>
+  </div>
+  <div class="content">
+    <div class="pi" data-s="1" style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th>Feature</th><th>DBMS</th><th>RDBMS</th></tr></thead>
+        <tbody>
+          <tr><td class="label">Data storage</td><td>Files / hierarchical</td><td>Tables (rows & columns)</td></tr>
+          <tr><td class="label">Relationships</td><td>Not enforced</td><td>Enforced via keys</td></tr>
+          <tr><td class="label">ACID compliance</td><td>Not guaranteed</td><td>Fully supported</td></tr>
+          <tr><td class="label">Multi-user</td><td>Limited / single user</td><td>Full concurrent access</td></tr>
+          <tr><td class="label">Data integrity</td><td>Manual</td><td>Automatic via constraints</td></tr>
+          <tr><td class="label">SQL support</td><td>Not always</td><td>Yes — standard SQL</td></tr>
+          <tr><td class="label">Examples</td><td>XML DB, IMS, file systems</td><td>MySQL, PostgreSQL, Oracle</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card blue pi" data-s="2">
+      <p style="color:#85B7EB;font-size:13px">💡 In your SQL journey, you will almost always be working with an <strong style="color:#B5D4F4">RDBMS</strong>. DBMS is more of a general concept.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T02 S5: Recap -->
+<div class="slide" id="s4" data-maxstep="2" data-topic="0">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 02 — DBMS vs RDBMS</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">05 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Quick recap</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Lock these in before Topic 03</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p><span class="hl">DBMS</span> manages data in any format. <span class="hl">RDBMS</span> is a DBMS that organises data into related tables with strict rules, keys, and ACID compliance. Every SQL database you'll use is an <span class="hl">RDBMS</span>.</p>
+    </div>
+    <div class="kt-grid pi" data-s="2">
+      <div class="kt"><div class="ktw">DBMS</div><div class="ktd">Any system that manages data storage</div></div>
+      <div class="kt"><div class="ktw">RDBMS</div><div class="ktd">DBMS using the relational table model</div></div>
+      <div class="kt"><div class="ktw">Primary Key</div><div class="ktd">Unique identifier for each row</div></div>
+      <div class="kt"><div class="ktw">Foreign Key</div><div class="ktd">Links one table to another</div></div>
+    </div>
+    <div class="card blue pi" data-s="2" style="transition-delay:.15s;padding:12px 18px">
+      <p style="color:#85B7EB;font-size:13px">Next up → <strong style="color:#B5D4F4">Topic 03 — Types of Databases</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOPIC 03 — Types of Databases
+     5 slides: intro | Relational | NoSQL | Distributed | recap
+════════════════════════════════════════════ -->
+
+<!-- T03 S1 -->
+<div class="slide" id="s5" data-maxstep="3" data-topic="1">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 03 — Types of Databases</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">01 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Types of Databases</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Not all databases are built the same — different problems need different solutions</div>
+  </div>
+  <div class="content">
+    <div class="row3 pi" data-s="1">
+      <div class="card purple" style="text-align:center"><span class="icon" style="text-align:center">📊</span><h3 style="text-align:center">Relational</h3><p style="text-align:center;font-size:12px">Tables, rows, columns, SQL. Structured and consistent.</p></div>
+      <div class="card green" style="text-align:center"><span class="icon" style="text-align:center">🌿</span><h3 style="text-align:center;color:#9FC9BA">NoSQL</h3><p style="text-align:center;font-size:12px;color:#5a7a6a">Flexible formats — documents, key-value, graphs.</p></div>
+      <div class="card blue" style="text-align:center"><span class="icon" style="text-align:center">🌐</span><h3 style="text-align:center;color:#85B7EB">Distributed</h3><p style="text-align:center;font-size:12px;color:#4a6a8a">Data spread across multiple nodes or locations.</p></div>
+    </div>
+    <div class="def-box pi" data-s="2">
+      <p>Choosing the right database type is one of the most important decisions in system design. Each type is optimised for a specific kind of data, access pattern, and scale requirement.</p>
+    </div>
+    <div class="card amber pi" data-s="3">
+      <p style="color:#FAC775;font-size:13px">🏪 Real world: Swiggy uses a <strong style="color:#EF9F27">relational DB</strong> for orders, a <strong style="color:#EF9F27">NoSQL DB</strong> for restaurant menus, and a <strong style="color:#EF9F27">distributed cache</strong> for live tracking — all at the same time!</p>
+    </div>
+  </div>
+</div>
+
+<!-- T03 S2: Relational -->
+<div class="slide" id="s6" data-maxstep="4" data-topic="1">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 03 — Types of Databases</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">02 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Relational Databases</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">The gold standard — structured, reliable, everywhere</div>
+  </div>
+  <div class="content">
+    <div class="fi pi" data-s="1"><div class="fi-icon">📋</div><div class="fi-text"><strong>Tables with strict schema</strong><span>Data lives in rows and columns. Schema is defined upfront — every record must match the structure.</span></div></div>
+    <div class="fi pi" data-s="2"><div class="fi-icon">🔗</div><div class="fi-text"><strong>Relationships via keys</strong><span>Tables are related through primary and foreign keys. You can JOIN data across multiple tables with SQL.</span></div></div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">✅</div><div class="fi-text"><strong>ACID compliant</strong><span>Guarantees Atomicity, Consistency, Isolation, Durability. Perfect for banking, e-commerce, healthcare.</span></div></div>
+    <div class="card purple pi" data-s="4">
+      <p style="color:#AFA9EC;font-size:13px">💾 Examples: <strong style="color:#CECBF6">MySQL, PostgreSQL, Oracle DB, Microsoft SQL Server, SQLite</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- T03 S3: NoSQL -->
+<div class="slide" id="s7" data-maxstep="5" data-topic="1">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 03 — Types of Databases</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">03 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">NoSQL Databases</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Flexible, scalable, and built for modern web-scale data</div>
+  </div>
+  <div class="content">
+    <div class="row2 pi" data-s="1">
+      <div class="card green"><span class="icon">📄</span><h3 style="color:#9FC9BA">Document Store</h3><p style="color:#5a7a6a">Stores JSON/BSON documents. Each document can have different fields. Best for product catalogues, user profiles.<br><strong style="color:#5DCAA5">→ MongoDB, CouchDB</strong></p></div>
+      <div class="card green"><span class="icon">🗝️</span><h3 style="color:#9FC9BA">Key-Value Store</h3><p style="color:#5a7a6a">Simple key→value pairs. Ultra-fast reads and writes. Best for caching, sessions, real-time leaderboards.<br><strong style="color:#5DCAA5">→ Redis, DynamoDB</strong></p></div>
+    </div>
+    <div class="row2 pi" data-s="2">
+      <div class="card green"><span class="icon">📊</span><h3 style="color:#9FC9BA">Column Store</h3><p style="color:#5a7a6a">Data stored column-by-column. Great for analytics and aggregations over huge datasets.<br><strong style="color:#5DCAA5">→ Cassandra, HBase</strong></p></div>
+      <div class="card green"><span class="icon">🕸️</span><h3 style="color:#9FC9BA">Graph DB</h3><p style="color:#5a7a6a">Nodes and edges to represent relationships. Perfect for social networks, fraud detection, recommendations.<br><strong style="color:#5DCAA5">→ Neo4j, ArangoDB</strong></p></div>
+    </div>
+    <div class="card amber pi" data-s="3">
+      <p style="color:#FAC775;font-size:13px">📱 Instagram uses <strong style="color:#EF9F27">PostgreSQL</strong> (relational) for user data + <strong style="color:#EF9F27">Cassandra</strong> (NoSQL column store) for activity feeds at billions of rows!</p>
+    </div>
+  </div>
+</div>
+
+<!-- T03 S4: Distributed -->
+<div class="slide" id="s8" data-maxstep="4" data-topic="1">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 03 — Types of Databases</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">04 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Distributed Databases</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Data spread across multiple machines — like a team, not a solo player</div>
+  </div>
+  <div class="content">
+    <div class="fi pi" data-s="1"><div class="fi-icon">🌐</div><div class="fi-text"><strong>Data across multiple nodes</strong><span>The database is physically spread across servers or locations. Each node holds part of the data — they work together as one system.</span></div></div>
+    <div class="fi pi" data-s="2"><div class="fi-icon">⚡</div><div class="fi-text"><strong>High availability and fault tolerance</strong><span>If one server fails, others take over instantly. No single point of failure — the system keeps running 24/7.</span></div></div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">📈</div><div class="fi-text"><strong>Horizontal scaling</strong><span>Add more machines instead of upgrading one. This is how Google and Amazon handle billions of requests daily.</span></div></div>
+    <div class="card blue pi" data-s="4">
+      <p style="color:#85B7EB;font-size:13px">🌍 Examples: <strong style="color:#B5D4F4">Google Spanner, Amazon Aurora, Apache Cassandra, CockroachDB</strong>. These power global-scale applications.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T03 S5: Recap -->
+<div class="slide" id="s9" data-maxstep="2" data-topic="1">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 03 — Types of Databases</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">05 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Quick recap</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Three families — each with its own superpower</div>
+  </div>
+  <div class="content">
+    <div class="row3 pi" data-s="1">
+      <div class="card purple"><h3>Relational</h3><p>Structured tables, SQL, ACID. MySQL, PostgreSQL. Best for structured business data.</p></div>
+      <div class="card green"><h3 style="color:#9FC9BA">NoSQL</h3><p style="color:#5a7a6a">Flexible formats. Document, Key-Value, Column, Graph. Best for scale and unstructured data.</p></div>
+      <div class="card blue"><h3 style="color:#85B7EB">Distributed</h3><p style="color:#4a6a8a">Data across nodes. High availability. Best for global-scale systems with billions of records.</p></div>
+    </div>
+    <div class="card amber pi" data-s="2" style="padding:12px 18px">
+      <p style="color:#FAC775;font-size:13px">Next up → <strong style="color:#EF9F27">Topic 04 — Data Models (Relational Model Basics)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOPIC 04 — Data Models (Relational Model)
+     5 slides: intro | tables & schema | keys | relationships | recap
+════════════════════════════════════════════ -->
+
+<!-- T04 S1 -->
+<div class="slide" id="s10" data-maxstep="3" data-topic="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 04 — Relational Data Model</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">01 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">What is a Data Model?</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">The blueprint that defines how your data is structured and connected</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p>A <span class="hl">data model</span> is the conceptual framework that defines how data is <span class="hl">organised</span>, <span class="hl">stored</span>, and <span class="hl">related</span>. The <span class="hl">Relational Model</span> — invented by Edgar Codd in 1970 — is the most widely used model in the world.</p>
+    </div>
+    <div class="row3 pi" data-s="2">
+      <div class="card" style="text-align:center"><span class="icon" style="text-align:center">📐</span><h3 style="text-align:center">Hierarchical</h3><p style="text-align:center;font-size:12px">Tree structure. Parent-child. Used in old IBM systems.</p></div>
+      <div class="card" style="text-align:center"><span class="icon" style="text-align:center">🕸️</span><h3 style="text-align:center">Network</h3><p style="text-align:center;font-size:12px">Graph-like. Complex many-to-many. Used in early DBs.</p></div>
+      <div class="card purple" style="text-align:center"><span class="icon" style="text-align:center">📊</span><h3 style="text-align:center">Relational ✓</h3><p style="text-align:center;font-size:12px">Tables + keys. Simple, powerful, universal. We use this!</p></div>
+    </div>
+    <div class="card green pi" data-s="3">
+      <p style="color:#9FC9BA;font-size:13px">🏗️ Think of a data model like the <strong style="color:#5DCAA5">architectural blueprint of a building</strong>. Before you build, you decide how every room connects. The relational model is that blueprint for your database.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T04 S2: Tables & Schema -->
+<div class="slide" id="s11" data-maxstep="3" data-topic="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 04 — Relational Data Model</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">02 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Tables, attributes and tuples</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">The building blocks of the relational model — with formal names</div>
+  </div>
+  <div class="content">
+    <div class="pi" data-s="1" style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th>Formal term</th><th>Common term</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td class="label">Relation</td><td>Table</td><td>A set of data organised in rows and columns</td></tr>
+          <tr><td class="label">Tuple</td><td>Row / Record</td><td>A single entry — one complete data record</td></tr>
+          <tr><td class="label">Attribute</td><td>Column / Field</td><td>One property of the entity (e.g. name, age)</td></tr>
+          <tr><td class="label">Domain</td><td>Data type</td><td>The allowed values for an attribute (e.g. INT, VARCHAR)</td></tr>
+          <tr><td class="label">Degree</td><td>No. of columns</td><td>How many attributes a relation has</td></tr>
+          <tr><td class="label">Cardinality</td><td>No. of rows</td><td>How many tuples are in a relation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card green pi" data-s="2">
+      <p style="color:#9FC9BA;font-size:13px">💡 In an exam or interview: <strong style="color:#5DCAA5">Relation = Table, Tuple = Row, Attribute = Column</strong>. Use the formal terms to impress!</p>
+    </div>
+    <div class="card pi" data-s="3" style="padding:11px 16px">
+      <p style="font-size:12px;color:#6a6a8a">A <strong style="color:#AFA9EC">schema</strong> is the structure/blueprint of a table — it defines the attributes, their data types, and any constraints. The actual data stored is called an <strong style="color:#AFA9EC">instance</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T04 S3: Keys -->
+<div class="slide" id="s12" data-maxstep="4" data-topic="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 04 — Relational Data Model</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">03 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Keys in the relational model</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Keys are what make the relational model "relational"</div>
+  </div>
+  <div class="content">
+    <div class="fi pi" data-s="1"><div class="fi-icon">🔑</div><div class="fi-text"><strong>Primary Key (PK)</strong><span>Uniquely identifies each row in a table. Cannot be NULL. E.g. customer_id in a Customers table — no two customers share it.</span></div></div>
+    <div class="fi pi" data-s="2"><div class="fi-icon">🔗</div><div class="fi-text"><strong>Foreign Key (FK)</strong><span>An attribute in one table that refers to the Primary Key of another table. Links Orders to Customers via customer_id.</span></div></div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🎯</div><div class="fi-text"><strong>Candidate Key</strong><span>Any attribute that could be a Primary Key — it's unique and not null. From all candidates, one is chosen as the PK.</span></div></div>
+    <div class="code-block pi" data-s="4">
+<span class="cm">-- Real example: Customers and Orders linked by key</span>
+<span class="kw">CREATE TABLE</span> <span class="tname">Customers</span> (
+  customer_id  <span class="fn">INT</span>          <span class="kw">PRIMARY KEY</span>,
+  name         <span class="fn">VARCHAR</span>(100),
+  email        <span class="fn">VARCHAR</span>(100) <span class="kw">UNIQUE</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tname">Orders</span> (
+  order_id     <span class="fn">INT</span>          <span class="kw">PRIMARY KEY</span>,
+  customer_id  <span class="fn">INT</span>          <span class="kw">FOREIGN KEY</span> <span class="kw">REFERENCES</span> <span class="tname">Customers</span>(customer_id),
+  amount       <span class="fn">DECIMAL</span>(10,2)
+);
+    </div>
+  </div>
+</div>
+
+<!-- T04 S4: Relationships -->
+<div class="slide" id="s13" data-maxstep="4" data-topic="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 04 — Relational Data Model</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">04 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Relationships between tables</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">How entities in a real-world system are connected</div>
+  </div>
+  <div class="content">
+    <div class="fi pi" data-s="1"><div class="fi-icon">1️⃣</div><div class="fi-text"><strong>One-to-One (1:1)</strong><span>One row in table A maps to exactly one row in table B. Example: One Employee has one Employee_Detail record.</span></div></div>
+    <div class="fi pi" data-s="2"><div class="fi-icon">🔢</div><div class="fi-text"><strong>One-to-Many (1:M)</strong><span>One row in table A maps to many rows in table B. Example: One Customer can place many Orders. Most common relationship!</span></div></div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🔀</div><div class="fi-text"><strong>Many-to-Many (M:M)</strong><span>Many rows in A map to many rows in B. Example: Students ↔ Courses. Resolved using a junction table (Enrollments).</span></div></div>
+    <div class="card amber pi" data-s="4">
+      <p style="color:#FAC775;font-size:13px">🛒 Zomato example: One <strong style="color:#EF9F27">Restaurant</strong> has many <strong style="color:#EF9F27">Menu Items</strong> (1:M). One <strong style="color:#EF9F27">Order</strong> has many <strong style="color:#EF9F27">Items</strong>, and one item can be in many orders (M:M via Order_Items table).</p>
+    </div>
+  </div>
+</div>
+
+<!-- T04 S5: Recap -->
+<div class="slide" id="s14" data-maxstep="2" data-topic="2">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 04 — Relational Data Model</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">05 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Quick recap</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">The relational model — core concepts locked</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p>The <span class="hl">Relational Model</span> organises data into <span class="hl">tables</span> (relations) linked by <span class="hl">keys</span>. It uses formal concepts — tuples, attributes, domains — and defines how entities relate through 1:1, 1:M, and M:M relationships.</p>
+    </div>
+    <div class="kt-grid pi" data-s="2">
+      <div class="kt"><div class="ktw">Relation</div><div class="ktd">A table in the relational model</div></div>
+      <div class="kt"><div class="ktw">Tuple</div><div class="ktd">A single row / record</div></div>
+      <div class="kt"><div class="ktw">Primary Key</div><div class="ktd">Unique identifier for each row</div></div>
+      <div class="kt"><div class="ktw">Foreign Key</div><div class="ktd">Links one relation to another</div></div>
+    </div>
+    <div class="card blue pi" data-s="2" style="transition-delay:.15s;padding:12px 18px">
+      <p style="color:#85B7EB;font-size:13px">Next up → <strong style="color:#B5D4F4">Topic 05 — DDL Commands</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOPIC 05 — DDL (CREATE, ALTER, DROP, TRUNCATE)
+     5 slides: intro | CREATE | ALTER | DROP & TRUNCATE | recap
+════════════════════════════════════════════ -->
+
+<!-- T05 S1 -->
+<div class="slide" id="s15" data-maxstep="3" data-topic="3">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 05 — DDL Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">01 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">DDL — Data Definition Language</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Commands that define and modify the structure of your database</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p><span class="hl">DDL</span> commands define the <span class="hl">structure</span> (schema) of the database — they create, modify, and delete database objects like tables, indexes, and views. DDL changes are <span class="hl">auto-committed</span>.</p>
+    </div>
+    <div class="row4 pi" data-s="2">
+      <div class="card purple" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">🏗️</span><h3 style="text-align:center;font-size:13px">CREATE</h3><p style="text-align:center;font-size:11px">Build a new table or object</p></div>
+      <div class="card purple" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">✏️</span><h3 style="text-align:center;font-size:13px">ALTER</h3><p style="text-align:center;font-size:11px">Modify existing structure</p></div>
+      <div class="card purple" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">🗑️</span><h3 style="text-align:center;font-size:13px">DROP</h3><p style="text-align:center;font-size:11px">Delete table permanently</p></div>
+      <div class="card purple" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">🧹</span><h3 style="text-align:center;font-size:13px">TRUNCATE</h3><p style="text-align:center;font-size:11px">Remove all rows, keep structure</p></div>
+    </div>
+    <div class="card amber pi" data-s="3">
+      <p style="color:#FAC775;font-size:13px">🏢 Real world: When Swiggy launches a new city, their engineers run <strong style="color:#EF9F27">CREATE TABLE</strong> scripts to set up all the tables for that city's data. DDL = building the warehouse before stocking it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T05 S2: CREATE -->
+<div class="slide" id="s16" data-maxstep="3" data-topic="3">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 05 — DDL Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">02 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">CREATE — build your table</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Defines the table name, columns, data types, and constraints</div>
+  </div>
+  <div class="content">
+    <div class="code-block pi" data-s="1">
+<span class="cm">-- CREATE a new table for an e-commerce app</span>
+<span class="kw">CREATE TABLE</span> <span class="tname">Customers</span> (
+  customer_id   <span class="fn">INT</span>           <span class="kw">PRIMARY KEY</span> <span class="kw">AUTO_INCREMENT</span>,
+  full_name     <span class="fn">VARCHAR</span>(150)  <span class="kw">NOT NULL</span>,
+  email         <span class="fn">VARCHAR</span>(255)  <span class="kw">UNIQUE NOT NULL</span>,
+  phone         <span class="fn">VARCHAR</span>(15),
+  city          <span class="fn">VARCHAR</span>(100)  <span class="kw">DEFAULT</span> <span class="str">'Chennai'</span>,
+  created_at    <span class="fn">DATETIME</span>     <span class="kw">DEFAULT</span> <span class="fn">NOW</span>()
+);
+    </div>
+    <div class="row2 pi" data-s="2">
+      <div class="card"><h3>Syntax breakdown</h3><p style="font-size:12px;font-family:monospace;line-height:2"><span style="color:#7F77DD">CREATE TABLE</span> name (<br>&nbsp;&nbsp;<span style="color:#5DCAA5">column_name</span> <span style="color:#85B7EB">datatype</span> <span style="color:#EF9F27">constraints</span><br>);</p></div>
+      <div class="card"><h3>Common data types</h3><p style="font-size:12px;line-height:1.9;color:#6a6a8a"><span style="color:#85B7EB">INT</span> — whole numbers<br><span style="color:#85B7EB">VARCHAR(n)</span> — text up to n chars<br><span style="color:#85B7EB">DECIMAL(p,s)</span> — precise numbers<br><span style="color:#85B7EB">DATETIME</span> — date and time<br><span style="color:#85B7EB">BOOLEAN</span> — true/false</p></div>
+    </div>
+    <div class="card green pi" data-s="3">
+      <p style="color:#9FC9BA;font-size:13px">💡 <strong style="color:#5DCAA5">CREATE DATABASE</strong> kishore_db; — always create your database first, then use <strong style="color:#5DCAA5">USE kishore_db;</strong> before creating tables inside it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T05 S3: ALTER -->
+<div class="slide" id="s17" data-maxstep="4" data-topic="3">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 05 — DDL Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">03 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">ALTER — modify the structure</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Add, remove, or change columns and constraints on existing tables</div>
+  </div>
+  <div class="content">
+    <div class="code-block pi" data-s="1">
+<span class="cm">-- Add a new column</span>
+<span class="kw">ALTER TABLE</span> <span class="tname">Customers</span> <span class="kw">ADD COLUMN</span> <span class="col">loyalty_points</span> <span class="fn">INT</span> <span class="kw">DEFAULT</span> <span class="val">0</span>;
+
+<span class="cm">-- Change a column's data type</span>
+<span class="kw">ALTER TABLE</span> <span class="tname">Customers</span> <span class="kw">MODIFY COLUMN</span> <span class="col">phone</span> <span class="fn">VARCHAR</span>(<span class="val">20</span>);
+
+<span class="cm">-- Rename a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tname">Customers</span> <span class="kw">RENAME COLUMN</span> <span class="col">full_name</span> <span class="kw">TO</span> <span class="col">customer_name</span>;
+
+<span class="cm">-- Drop a column</span>
+<span class="kw">ALTER TABLE</span> <span class="tname">Customers</span> <span class="kw">DROP COLUMN</span> <span class="col">loyalty_points</span>;
+
+<span class="cm">-- Add a constraint</span>
+<span class="kw">ALTER TABLE</span> <span class="tname">Customers</span> <span class="kw">ADD CONSTRAINT</span> chk_city <span class="kw">CHECK</span> (<span class="col">city</span> != <span class="str">''</span>);
+    </div>
+    <div class="card amber pi" data-s="2">
+      <p style="color:#FAC775;font-size:13px">⚠️ <strong style="color:#EF9F27">ALTER is permanent and auto-committed.</strong> Always take a backup or test on a dev environment before running ALTER on a production database.</p>
+    </div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🏪</div><div class="fi-text"><strong>Real world</strong><span>Zomato adds a "delivery_partner_rating" column to their Orders table → ALTER TABLE Orders ADD COLUMN delivery_rating DECIMAL(2,1);</span></div></div>
+    <div class="fi pi" data-s="4"><div class="fi-icon">📋</div><div class="fi-text"><strong>ALTER TABLE also renames tables</strong><span>ALTER TABLE OldName RENAME TO NewName; — useful when your app evolves and naming conventions change.</span></div></div>
+  </div>
+</div>
+
+<!-- T05 S4: DROP & TRUNCATE -->
+<div class="slide" id="s18" data-maxstep="4" data-topic="3">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 05 — DDL Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">04 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">DROP vs TRUNCATE</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Both delete data — but in very different ways</div>
+  </div>
+  <div class="content">
+    <div class="code-block pi" data-s="1">
+<span class="cm">-- DROP removes the table COMPLETELY (structure + data)</span>
+<span class="kw">DROP TABLE</span> <span class="tname">Customers</span>;          <span class="cm">-- gone forever!</span>
+<span class="kw">DROP DATABASE</span> <span class="tname">kishore_db</span>;     <span class="cm">-- entire database deleted</span>
+
+<span class="cm">-- TRUNCATE removes ALL rows but keeps the table structure</span>
+<span class="kw">TRUNCATE TABLE</span> <span class="tname">Customers</span>;      <span class="cm">-- table still exists, rows gone</span>
+    </div>
+    <div class="pi" data-s="2" style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th>Feature</th><th>DROP</th><th>TRUNCATE</th><th>DELETE</th></tr></thead>
+        <tbody>
+          <tr><td class="label">Removes structure</td><td><span class="badge g">Yes</span></td><td><span class="badge r">No</span></td><td><span class="badge r">No</span></td></tr>
+          <tr><td class="label">Removes data</td><td><span class="badge g">Yes</span></td><td><span class="badge g">Yes</span></td><td><span class="badge g">Yes</span></td></tr>
+          <tr><td class="label">Can rollback</td><td><span class="badge r">No</span></td><td><span class="badge r">No</span></td><td><span class="badge g">Yes</span></td></tr>
+          <tr><td class="label">WHERE clause</td><td><span class="badge r">No</span></td><td><span class="badge r">No</span></td><td><span class="badge g">Yes</span></td></tr>
+          <tr><td class="label">Speed</td><td>Fast</td><td>Very fast</td><td>Slower</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card red pi" data-s="3">
+      <p style="color:#F09595;font-size:13px">☠️ <strong style="color:#F7C1C1">DROP and TRUNCATE cannot be rolled back!</strong> Once executed, the data is gone. Always double-check before running these in production.</p>
+    </div>
+    <div class="fi pi" data-s="4"><div class="fi-icon">🧹</div><div class="fi-text"><strong>When to use TRUNCATE?</strong><span>Clear a staging/temp table before loading fresh data. Faster than DELETE because it doesn't log individual row deletions.</span></div></div>
+  </div>
+</div>
+
+<!-- T05 S5: Recap -->
+<div class="slide" id="s19" data-maxstep="2" data-topic="3">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 05 — DDL Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">05 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Quick recap</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">DDL — define and control your database structure</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p><span class="hl">DDL</span> commands define the database structure. <span class="hl">CREATE</span> builds tables, <span class="hl">ALTER</span> modifies them, <span class="hl">DROP</span> deletes them permanently, and <span class="hl">TRUNCATE</span> clears all rows but keeps the structure. All DDL is auto-committed.</p>
+    </div>
+    <div class="kt-grid pi" data-s="2">
+      <div class="kt"><div class="ktw">CREATE</div><div class="ktd">Creates a new table, database, or object</div></div>
+      <div class="kt"><div class="ktw">ALTER</div><div class="ktd">Adds, removes, or modifies columns</div></div>
+      <div class="kt"><div class="ktw">DROP</div><div class="ktd">Permanently deletes table + all data</div></div>
+      <div class="kt"><div class="ktw">TRUNCATE</div><div class="ktd">Removes all rows, keeps structure</div></div>
+    </div>
+    <div class="card blue pi" data-s="2" style="transition-delay:.15s;padding:12px 18px">
+      <p style="color:#85B7EB;font-size:13px">Next up → <strong style="color:#B5D4F4">Topic 06 — DML Commands (SELECT, INSERT, UPDATE, DELETE)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TOPIC 06 — DML (SELECT, INSERT, UPDATE, DELETE)
+     5 slides: intro | SELECT | INSERT | UPDATE & DELETE | recap
+════════════════════════════════════════════ -->
+
+<!-- T06 S1 -->
+<div class="slide" id="s20" data-maxstep="3" data-topic="4">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 06 — DML Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">01 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">DML — Data Manipulation Language</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Commands that work with the actual data inside your tables</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p>While <span class="hl">DDL</span> defines the structure, <span class="hl">DML</span> works with the <span class="hl">data itself</span>. These are the commands you'll write every single day as a data analyst or SQL developer.</p>
+    </div>
+    <div class="row4 pi" data-s="2">
+      <div class="card green" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">🔍</span><h3 style="text-align:center;font-size:13px;color:#9FC9BA">SELECT</h3><p style="text-align:center;font-size:11px;color:#5a7a6a">Read and retrieve data</p></div>
+      <div class="card blue" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">➕</span><h3 style="text-align:center;font-size:13px;color:#85B7EB">INSERT</h3><p style="text-align:center;font-size:11px;color:#4a6a8a">Add new rows to table</p></div>
+      <div class="card amber" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">✏️</span><h3 style="text-align:center;font-size:13px;color:#FAC775">UPDATE</h3><p style="text-align:center;font-size:11px;color:#6a5a3a">Modify existing rows</p></div>
+      <div class="card red" style="text-align:center;padding:14px 10px"><span class="icon" style="text-align:center;font-size:20px">🗑️</span><h3 style="text-align:center;font-size:13px;color:#F09595">DELETE</h3><p style="text-align:center;font-size:11px;color:#6a4a4a">Remove specific rows</p></div>
+    </div>
+    <div class="card purple pi" data-s="3">
+      <p style="color:#AFA9EC;font-size:13px">💡 Unlike DDL, DML operations can be <strong style="color:#CECBF6">rolled back</strong> with a ROLLBACK command — until you COMMIT the transaction.</p>
+    </div>
+  </div>
+</div>
+
+<!-- T06 S2: SELECT -->
+<div class="slide" id="s21" data-maxstep="4" data-topic="4">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 06 — DML Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">02 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">SELECT — read your data</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">The most used SQL command — 80% of your work will be SELECT</div>
+  </div>
+  <div class="content">
+    <div class="code-block pi" data-s="1">
+<span class="cm">-- Basic SELECT</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tname">Customers</span>;
+
+<span class="cm">-- Select specific columns</span>
+<span class="kw">SELECT</span> <span class="col">customer_name</span>, <span class="col">email</span>, <span class="col">city</span> <span class="kw">FROM</span> <span class="tname">Customers</span>;
+
+<span class="cm">-- With filter (WHERE)</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tname">Customers</span> <span class="kw">WHERE</span> <span class="col">city</span> = <span class="str">'Chennai'</span>;
+
+<span class="cm">-- Sort results</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tname">Orders</span> <span class="kw">ORDER BY</span> <span class="col">amount</span> <span class="kw">DESC</span>;
+
+<span class="cm">-- Limit rows returned</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tname">Orders</span> <span class="kw">ORDER BY</span> <span class="col">amount</span> <span class="kw">DESC LIMIT</span> <span class="val">5</span>;
+    </div>
+    <div class="row2 pi" data-s="2">
+      <div class="card"><h3>SELECT clause order</h3><p style="font-size:11px;font-family:monospace;line-height:2;color:#6a6a8a"><span style="color:#7F77DD">SELECT</span> columns<br><span style="color:#7F77DD">FROM</span> table<br><span style="color:#7F77DD">WHERE</span> condition<br><span style="color:#7F77DD">GROUP BY</span> column<br><span style="color:#7F77DD">HAVING</span> condition<br><span style="color:#7F77DD">ORDER BY</span> column<br><span style="color:#7F77DD">LIMIT</span> n</p></div>
+      <div class="card green"><h3 style="color:#9FC9BA">Zomato example</h3><p style="font-size:12px;color:#5a7a6a;line-height:1.7">Find all orders from Chennai customers with amount &gt; ₹500, sorted by latest first:<br><br><span style="font-family:monospace;color:#5DCAA5">SELECT * FROM Orders<br>WHERE city='Chennai'<br>AND amount &gt; 500<br>ORDER BY order_date DESC;</span></p></div>
+    </div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🔠</div><div class="fi-text"><strong>SELECT DISTINCT</strong><span>Removes duplicate values from results. SELECT DISTINCT city FROM Customers; — returns each city name only once.</span></div></div>
+    <div class="fi pi" data-s="4"><div class="fi-icon">🧮</div><div class="fi-text"><strong>SELECT with aliases</strong><span>SELECT customer_name AS "Name", email AS "Email ID" FROM Customers; — renames columns in output for readability.</span></div></div>
+  </div>
+</div>
+
+<!-- T06 S3: INSERT -->
+<div class="slide" id="s22" data-maxstep="3" data-topic="4">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 06 — DML Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">03 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">INSERT — add new data</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Push new rows into your tables — one at a time or in bulk</div>
+  </div>
+  <div class="content">
+    <div class="code-block pi" data-s="1">
+<span class="cm">-- Insert a single row (specify all columns)</span>
+<span class="kw">INSERT INTO</span> <span class="tname">Customers</span> (customer_name, email, city)
+<span class="kw">VALUES</span> (<span class="str">'Kishore'</span>, <span class="str">'kishore@gmail.com'</span>, <span class="str">'Chennai'</span>);
+
+<span class="cm">-- Insert multiple rows at once (bulk insert)</span>
+<span class="kw">INSERT INTO</span> <span class="tname">Customers</span> (customer_name, email, city)
+<span class="kw">VALUES</span>
+  (<span class="str">'Priya'</span>,  <span class="str">'priya@gmail.com'</span>,  <span class="str">'Bangalore'</span>),
+  (<span class="str">'Ravi'</span>,   <span class="str">'ravi@gmail.com'</span>,   <span class="str">'Mumbai'</span>),
+  (<span class="str">'Anitha'</span>, <span class="str">'anitha@gmail.com'</span>, <span class="str">'Hyderabad'</span>);
+
+<span class="cm">-- Insert from another table (SELECT INTO INSERT)</span>
+<span class="kw">INSERT INTO</span> <span class="tname">Premium_Customers</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="tname">Customers</span> <span class="kw">WHERE</span> <span class="col">loyalty_points</span> &gt; <span class="val">1000</span>;
+    </div>
+    <div class="card amber pi" data-s="2">
+      <p style="color:#FAC775;font-size:13px">⚠️ Always specify column names in INSERT. If you don't and a column is added later, your INSERT will break! <strong style="color:#EF9F27">INSERT INTO table (col1, col2) VALUES (...)</strong> is safer than INSERT INTO table VALUES (...).</p>
+    </div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🛒</div><div class="fi-text"><strong>Real world — new Zomato order placed</strong><span>INSERT INTO Orders (customer_id, restaurant_id, amount, status) VALUES (101, 55, 320, 'Placed'); — triggers the moment you tap "Place Order"!</span></div></div>
+  </div>
+</div>
+
+<!-- T06 S4: UPDATE & DELETE -->
+<div class="slide" id="s23" data-maxstep="4" data-topic="4">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 06 — DML Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">04 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">UPDATE & DELETE</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">Modify or remove existing rows — always use WHERE!</div>
+  </div>
+  <div class="content">
+    <div class="code-block pi" data-s="1">
+<span class="cm">-- UPDATE: change a delivery status when order is delivered</span>
+<span class="kw">UPDATE</span> <span class="tname">Orders</span>
+<span class="kw">SET</span> <span class="col">status</span> = <span class="str">'Delivered'</span>, <span class="col">delivered_at</span> = <span class="fn">NOW</span>()
+<span class="kw">WHERE</span> <span class="col">order_id</span> = <span class="val">1001</span>;
+
+<span class="cm">-- UPDATE multiple rows</span>
+<span class="kw">UPDATE</span> <span class="tname">Customers</span>
+<span class="kw">SET</span> <span class="col">city</span> = <span class="str">'Madurai'</span>
+<span class="kw">WHERE</span> <span class="col">city</span> = <span class="str">'Madurai City'</span>;  <span class="cm">-- fix typo in bulk</span>
+
+<span class="cm">-- DELETE: remove a specific cancelled order</span>
+<span class="kw">DELETE FROM</span> <span class="tname">Orders</span>
+<span class="kw">WHERE</span> <span class="col">order_id</span> = <span class="val">1003</span> <span class="kw">AND</span> <span class="col">status</span> = <span class="str">'Cancelled'</span>;
+    </div>
+    <div class="card red pi" data-s="2">
+      <p style="color:#F09595;font-size:13px">🚨 <strong style="color:#F7C1C1">NEVER run UPDATE or DELETE without a WHERE clause!</strong><br>UPDATE Customers SET city = 'Chennai'; — updates ALL rows!<br>DELETE FROM Orders; — deletes ALL orders!</p>
+    </div>
+    <div class="fi pi" data-s="3"><div class="fi-icon">🔐</div><div class="fi-text"><strong>Safe DELETE practice</strong><span>Always run SELECT first with the same WHERE clause to see what you'll delete. Then replace SELECT * with DELETE FROM.</span></div></div>
+    <div class="fi pi" data-s="4"><div class="fi-icon">↩️</div><div class="fi-text"><strong>DML can be rolled back</strong><span>Wrap in a transaction: BEGIN; UPDATE ...; — check results — COMMIT; or ROLLBACK; This is your safety net in production.</span></div></div>
+  </div>
+</div>
+
+<!-- T06 S5: Recap -->
+<div class="slide" id="s24" data-maxstep="2" data-topic="4">
+  <div class="topbar"><span class="brand">Kishorelytics | SQL Masterclass</span><span class="tp">Topic 06 — DML Commands</span></div>
+  <div class="slide-head">
+    <div class="slide-num pi" data-s="0">05 / 05</div>
+    <div class="accent-line pi" data-s="0" style="transition-delay:.05s"></div>
+    <div class="slide-title pi" data-s="0" style="transition-delay:.1s">Quick recap</div>
+    <div class="slide-sub pi" data-s="0" style="transition-delay:.17s">DML — the commands you'll use every single day</div>
+  </div>
+  <div class="content">
+    <div class="def-box pi" data-s="1">
+      <p><span class="hl">DML</span> manipulates data inside tables. <span class="hl">SELECT</span> reads data, <span class="hl">INSERT</span> adds rows, <span class="hl">UPDATE</span> modifies rows, and <span class="hl">DELETE</span> removes rows. Unlike DDL, DML can be <span class="hl">rolled back</span> before committing.</p>
+    </div>
+    <div class="kt-grid pi" data-s="2">
+      <div class="kt"><div class="ktw">SELECT</div><div class="ktd">Retrieve rows — most used command</div></div>
+      <div class="kt"><div class="ktw">INSERT</div><div class="ktd">Add new rows to a table</div></div>
+      <div class="kt"><div class="ktw">UPDATE</div><div class="ktd">Modify existing row values</div></div>
+      <div class="kt"><div class="ktw">DELETE</div><div class="ktd">Remove specific rows (use WHERE!)</div></div>
+    </div>
+    <div class="card green pi" data-s="2" style="transition-delay:.15s;padding:12px 18px">
+      <p style="color:#9FC9BA;font-size:13px">Next up → <strong style="color:#5DCAA5">Topic 07 — DCL Commands (GRANT, REVOKE)</strong></p>
+    </div>
+  </div>
+</div>
+
+</div><!-- deck -->
+
+<!-- ── TOPIC TABS ── -->
+<div style="position:fixed;top:0;left:0;right:0;height:44px;background:rgba(5,5,15,0.97);border-bottom:1px solid rgba(83,74,183,0.15);display:flex;align-items:center;padding:0 68px;gap:8px;z-index:200">
+  <button class="tmb active" id="tb0" onclick="switchTopic(0)">02 · DBMS vs RDBMS</button>
+  <button class="tmb" id="tb1" onclick="switchTopic(1)">03 · Types of DB</button>
+  <button class="tmb" id="tb2" onclick="switchTopic(2)">04 · Data Models</button>
+  <button class="tmb" id="tb3" onclick="switchTopic(3)">05 · DDL</button>
+  <button class="tmb" id="tb4" onclick="switchTopic(4)">06 · DML</button>
+</div>
+
+<!-- ── NAV BAR ── -->
+<div class="nav-bar">
+  <button class="nbtn" id="pb" onclick="nav(-1)" disabled>← Prev</button>
+  <div class="dots" id="dotRow"></div>
+  <span class="prog" id="prog">1 / 5</span>
+  <button class="nbtn primary" id="nb" onclick="nav(1)">Next →</button>
+</div>
+<div class="hint" id="hint">click next to reveal</div>
+
+<script>
+// All slides flat array grouped by topic
+const TOPIC_STARTS = [0,5,10,15,20];
+const TOPIC_SIZES  = [5,5,5,5,5];
+let curTopic = 0;
+let cs = 0; // current slide index (global)
+let ct = 0; // current step
+
+function sid(i){return document.getElementById('s'+i)}
+function maxStep(i){return parseInt(sid(i).dataset.maxstep)}
+function items(si,st){return sid(si).querySelectorAll('.pi[data-s="'+st+'"]')}
+
+function buildDots(){
+  const dr = document.getElementById('dotRow');
+  dr.innerHTML='';
+  const start = TOPIC_STARTS[curTopic];
+  const size  = TOPIC_SIZES[curTopic];
+  for(let i=0;i<size;i++){
+    const d=document.createElement('div');
+    d.className='d'+(i===0?' on':'');
+    d.onclick=(()=>{const idx=i;return()=>jumpInTopic(idx);})();
+    dr.appendChild(d);
+  }
+}
+
+function updateDots(){
+  const dots=document.querySelectorAll('.d');
+  const localIdx = cs - TOPIC_STARTS[curTopic];
+  dots.forEach((d,i)=>d.classList.toggle('on',i===localIdx));
+}
+
+function activate(si,upToStep,animate){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.pi').forEach(p=>p.classList.remove('show'));
+  sid(si).classList.add('active');
+  for(let s=0;s<=upToStep;s++){
+    items(si,s).forEach((el,i)=>{
+      if(animate&&s===upToStep){setTimeout(()=>el.classList.add('show'),i*85)}
+      else el.classList.add('show');
+    });
+  }
+  updateDots();
+  const localIdx = cs - TOPIC_STARTS[curTopic];
+  document.getElementById('prog').textContent=(localIdx+1)+' / 5';
+  const isLast=(cs===TOPIC_STARTS[curTopic]+TOPIC_SIZES[curTopic]-1)&&(upToStep>=maxStep(si));
+  document.getElementById('pb').disabled=(cs===TOPIC_STARTS[curTopic]&&upToStep===0);
+  document.getElementById('nb').disabled=isLast;
+  document.getElementById('nb').textContent=isLast?'✓ Done':'Next →';
+  document.getElementById('hint').style.opacity=upToStep>=maxStep(si)?'0':'0.45';
+}
+
+function nav(d){
+  if(d===1){
+    if(ct<maxStep(cs)){
+      ct++;
+      items(cs,ct).forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*90));
+      updateButtons();
+    } else {
+      const topicEnd = TOPIC_STARTS[curTopic]+TOPIC_SIZES[curTopic]-1;
+      if(cs<topicEnd){cs++;ct=0;activate(cs,0,true);}
+    }
+  } else {
+    if(ct>0){ct--;activate(cs,ct,false);}
+    else if(cs>TOPIC_STARTS[curTopic]){cs--;ct=maxStep(cs);activate(cs,ct,false);}
+  }
+}
+
+function updateButtons(){
+  const topicEnd=TOPIC_STARTS[curTopic]+TOPIC_SIZES[curTopic]-1;
+  const isLast=(cs===topicEnd)&&(ct>=maxStep(cs));
+  document.getElementById('pb').disabled=(cs===TOPIC_STARTS[curTopic]&&ct===0);
+  document.getElementById('nb').disabled=isLast;
+  document.getElementById('nb').textContent=isLast?'✓ Done':'Next →';
+  document.getElementById('hint').style.opacity=ct>=maxStep(cs)?'0':'0.45';
+}
+
+function jumpInTopic(localIdx){
+  cs=TOPIC_STARTS[curTopic]+localIdx;ct=0;activate(cs,0,true);
+  setTimeout(()=>items(cs,0).forEach((el,i)=>setTimeout(()=>el.classList.add('show'),60+i*80)),50);
+}
+
+function switchTopic(t){
+  curTopic=t;cs=TOPIC_STARTS[t];ct=0;
+  document.querySelectorAll('.tmb').forEach((b,i)=>b.classList.toggle('active',i===t));
+  buildDots();
+  activate(cs,0,false);
+  setTimeout(()=>items(cs,0).forEach((el,i)=>setTimeout(()=>el.classList.add('show'),150+i*90)),80);
+}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();nav(1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();nav(-1);}
+});
+
+window.addEventListener('load',()=>{
+  // Adjust slide padding for top nav bar
+  document.querySelectorAll('.slide').forEach(s=>s.style.paddingTop='84px');
+  buildDots();
+  activate(0,0,false);
+  setTimeout(()=>items(0,0).forEach((el,i)=>setTimeout(()=>el.classList.add('show'),200+i*100)),100);
+});
+</script>
+</body>
+</html>
